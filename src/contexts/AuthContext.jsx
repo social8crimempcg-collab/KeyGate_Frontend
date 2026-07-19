@@ -5,6 +5,7 @@ const AuthContext = createContext(null);
 const STORAGE_KEY = 'lethem_auth_session';
 const STATE_KEY = 'lethem_auth_state';
 const VERIFIER_KEY = 'lethem_auth_verifier';
+const USER_NAME_KEY = 'lethem_user_name';
 
 const auth0Domain = import.meta.env.VITE_AUTH0_DOMAIN || '';
 const auth0ClientId = import.meta.env.VITE_AUTH0_CLIENT_ID || import.meta.env.VITE_CLIENT_ID || '';
@@ -39,11 +40,25 @@ function parseJwt(token) {
   }
 }
 
+function readLocalUserName() {
+  try { return localStorage.getItem(USER_NAME_KEY) || ''; } catch { return ''; }
+}
+
+function writeLocalUserName(name) {
+  try {
+    const clean = String(name || '').trim();
+    if (clean) localStorage.setItem(USER_NAME_KEY, clean);
+    else localStorage.removeItem(USER_NAME_KEY);
+  } catch {}
+}
+
 function readSession() {
   try {
     const session = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
     if (!session?.access_token || !session?.expires_at) return null;
     if (Number(session.expires_at) <= Date.now() + 30000) return null;
+    const cachedName = readLocalUserName();
+    if (cachedName) session.user = { ...(session.user || {}), name: cachedName };
     return session;
   } catch {
     return null;
@@ -65,6 +80,7 @@ function writeSession(tokenResponse) {
       picture: idPayload.picture || '',
     },
   };
+  writeLocalUserName(session.user.name);
   localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
   return session;
 }
@@ -169,6 +185,7 @@ export function AuthProvider({ children }) {
     setSession((current) => {
       if (!current) return current;
       const next = { ...current, user: { ...current.user, ...updates } };
+      if (Object.prototype.hasOwnProperty.call(updates, 'name')) writeLocalUserName(updates.name);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
       return next;
     });
@@ -177,6 +194,7 @@ export function AuthProvider({ children }) {
   const logout = () => {
     cacheClearAll();
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(USER_NAME_KEY);
     setSession(null);
     if (!isConfigured) return;
     const params = new URLSearchParams({ client_id: auth0ClientId, returnTo: redirectUri });
