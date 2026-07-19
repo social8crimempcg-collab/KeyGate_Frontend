@@ -1,4 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+
+const LETHEM_DEFAULT_DOMAIN = 'https://lethem.vercel.app';
+const normalizeDomain = (value) => String(value || '').trim().replace(/\/+$/, '');
 
 export default function SettingsPage({ ctx }) {
   const { allowedDomains, projectMode, addAllowedDomain, removeAllowedDomain, updateProjectMode, billing, notify } = ctx;
@@ -8,6 +11,11 @@ export default function SettingsPage({ ctx }) {
   const [showModeConfirm, setShowModeConfirm] = useState(false);
 
   const maxDomains = billing?.plans?.find((p) => p.id === billing.currentPlan)?.limits?.allowedDomains ?? 999999;
+  const userAllowedDomains = useMemo(() => allowedDomains.filter((d) => normalizeDomain(d.domain) !== LETHEM_DEFAULT_DOMAIN), [allowedDomains]);
+  const shownAllowedDomains = useMemo(() => {
+    const hasDefault = allowedDomains.some((d) => normalizeDomain(d.domain) === LETHEM_DEFAULT_DOMAIN);
+    return hasDefault ? allowedDomains : [{ id: 'lethem-default-domain', domain: LETHEM_DEFAULT_DOMAIN, system: true }, ...allowedDomains];
+  }, [allowedDomains]);
   const modeLabel = projectMode === 'test' ? 'Test Mode' : 'Production Mode';
 
   const handleAddDomain = async () => {
@@ -15,7 +23,9 @@ export default function SettingsPage({ ctx }) {
     if (!domain) { notify('Enter a domain URL', 'error'); return; }
     if (!/^https?:\/\//i.test(domain)) domain = `https://${domain}`;
     try { new URL(domain); } catch { notify('Enter a valid URL (e.g. https://app.example.com)', 'error'); return; }
-    if (allowedDomains.some((d) => d.domain === domain.replace(/\/+$/, ''))) { notify('Domain already added', 'error'); return; }
+    domain = normalizeDomain(domain);
+    if (domain === LETHEM_DEFAULT_DOMAIN) { notify('Lethem app domain is allowed automatically and does not count toward your plan.', 'error'); setDomainInput(''); return; }
+    if (userAllowedDomains.some((d) => normalizeDomain(d.domain) === domain)) { notify('Domain already added', 'error'); return; }
     setDomainBusy('add');
     try {
       await addAllowedDomain(domain);
@@ -111,7 +121,7 @@ export default function SettingsPage({ ctx }) {
             <div className='card-title'>Allowed Domains</div>
             <div className='card-sub'>
               Only requests from these domains are accepted when the project is in Production Mode.
-              {maxDomains !== null && maxDomains < 999999 && <span> {allowedDomains.length}/{maxDomains} domains used.</span>}
+              {maxDomains !== null && maxDomains < 999999 && <span> {userAllowedDomains.length}/{maxDomains} domains used.</span>}
             </div>
           </div>
         </div>
@@ -127,19 +137,19 @@ export default function SettingsPage({ ctx }) {
           </button>
         </div>
         <div className='settings-domains-list'>
-          {allowedDomains.length === 0 ? (
+          {shownAllowedDomains.length === 0 ? (
             <div className='empty'><div className='empty-text'>No domains configured yet.</div></div>
           ) : (
-            allowedDomains.map((d) => (
+            shownAllowedDomains.map((d) => (
               <div key={d.id} className='settings-domain-row'>
                 <span className='settings-domain-check'>✓</span>
-                <span className='settings-domain-url'>{d.domain}</span>
+                <span className='settings-domain-url'>{d.domain}{d.system && <small className='settings-domain-system'>Included by Lethem · not counted</small>}</span>
                 <button
                   className='btn btn-danger btn-sm'
-                  disabled={domainBusy === d.id}
-                  onClick={() => handleRemoveDomain(d.id)}
+                  disabled={d.system || domainBusy === d.id}
+                  onClick={() => !d.system && handleRemoveDomain(d.id)}
                 >
-                  {domainBusy === d.id ? '…' : 'Remove'}
+                  {d.system ? 'Always allowed' : domainBusy === d.id ? '…' : 'Remove'}
                 </button>
               </div>
             ))

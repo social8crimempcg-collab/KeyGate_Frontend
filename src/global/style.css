@@ -3860,3 +3860,19 @@ kbd{
 }
 .badge-warn{background:rgba(245,158,11,0.1);color:var(--amber)}
 .badge-muted{background:var(--bg4);color:var(--muted)}
+
+/* ── Lethem responsive and form polish fixes ── */
+.member-cell-avatar{width:34px;height:34px;border-radius:50%;border:1px solid var(--border2);display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,#3b82f6,#60a5fa);color:#fff;font-weight:800;flex:0 0 34px}
+.member-cell-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.invite-form select,.row-actions select,.team-member-actions select{appearance:none;background-image:linear-gradient(45deg,transparent 50%,#a5b4fc 50%),linear-gradient(135deg,#a5b4fc 50%,transparent 50%),linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035))!important;background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%,0 0!important;background-size:6px 6px,6px 6px,100% 100%!important;background-repeat:no-repeat!important;border:1px solid rgba(148,163,184,.28)!important;border-radius:14px!important;color:#eef2ff!important;padding:11px 40px 11px 13px!important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 10px 28px rgba(0,0,0,.16);transition:border-color .2s ease,box-shadow .2s ease,background .2s ease}
+.invite-form select:hover,.row-actions select:hover,.team-member-actions select:hover{border-color:rgba(165,148,255,.62)!important;background-color:rgba(124,107,255,.10)!important}
+.invite-form select:focus,.row-actions select:focus,.team-member-actions select:focus{outline:0;border-color:#8b7cff!important;box-shadow:0 0 0 3px rgba(124,107,255,.20),inset 0 1px 0 rgba(255,255,255,.10)}
+.invite-form select option,.row-actions select option,.team-member-actions select option{background:#111827;color:#f8fafc}
+.settings-domain-system{display:block;margin-top:3px;color:#8ea0c8;font-family:var(--font-sans);font-size:11px;font-weight:700;letter-spacing:.01em}
+.settings-domain-row .btn:disabled{opacity:.78;cursor:not-allowed}
+@media (min-width:901px) and (max-width:1024px){
+  .app{grid-template-columns:260px minmax(0,1fr)!important;display:grid!important;height:100dvh;overflow:hidden}.sidebar{display:flex!important;grid-column:1;width:260px;min-width:260px;height:100dvh;visibility:visible!important;opacity:1!important}.app-shell-header.console-header{display:block!important;position:sticky;top:0;z-index:120;visibility:visible!important;opacity:1!important}.app-shell-desktop{display:flex!important}.app-shell-mobile.mobile-appbar,.mobile-tabbar{display:none!important}.main{grid-column:2!important;height:100dvh!important;max-height:none!important;padding-top:0!important;padding-bottom:24px!important;overflow-y:auto}.page,.page.active{padding-bottom:24px!important}
+}
+@media (max-width:900px){
+  .modal-backdrop.open{align-items:flex-start!important;padding:10px 8px!important;overflow-y:auto!important}.modal{width:min(100%,calc(100vw - 16px))!important;max-height:calc(100svh - 20px)!important;overflow-y:auto!important;padding:16px!important}.modal-title{font-size:18px!important;margin-bottom:12px}.modal .form-row{gap:10px!important}.modal .field label{font-size:12px!important}.modal .field input,.modal .field select{min-height:42px!important}.modal .field div[style*='max-height: 180px']{max-height:120px!important}.modal-footer{position:sticky;bottom:-16px;margin:12px -16px -16px;padding:10px 16px;background:linear-gradient(180deg,rgba(10,13,27,.70),rgba(10,13,27,.98));border-top:1px solid rgba(255,255,255,.10);z-index:2}.reveal-token{white-space:normal!important;word-break:break-all}.subkey-drawer .action-grid{grid-template-columns:1fr!important;gap:8px!important}
+}
